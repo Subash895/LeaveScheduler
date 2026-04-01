@@ -1,257 +1,362 @@
-# LeaveFlow — Leave Scheduler System
-**KT_LS_015** | Spring Boot · Spring MVC · MySQL · ReactJS
+# LeaveScheduler
 
----
+LeaveScheduler is a leave management system with:
 
-## 📋 Project Overview
+- Spring Boot backend
+- React frontend
+- MySQL database
+- JWT auth
+- Docker support
 
-LeaveFlow is a full-stack intranet Leave Management System that automates the entire leave workflow — from employee applications to manager approvals, email notifications, leave balance tracking, and reporting.
+## Ports
 
----
+- Frontend: `http://localhost:3000`
+- Backend: `http://localhost:8080`
+- Docker MySQL: `localhost:3307`
 
-## 🏗️ Tech Stack
+## Run Locally
 
-| Layer       | Technology                              |
-|-------------|----------------------------------------|
-| Backend     | Spring Boot 3.2, Spring MVC, Spring Security |
-| ORM         | Spring Data JPA / Hibernate            |
-| Database    | MySQL 8.x                              |
-| Auth        | JWT (JSON Web Tokens)                  |
-| Frontend    | ReactJS 18, React Router v6            |
-| HTTP Client | Axios                                  |
-| Email       | Spring Mail (JavaMailSender)           |
+### 1. Requirements
 
----
+- Java 21
+- Maven
+- Node.js
+- MySQL 8
 
-## 📁 Project Structure
-
-```
-leave-scheduler/
-├── backend/                    ← Spring Boot application
-│   ├── pom.xml
-│   └── src/main/
-│       ├── java/com/kt/leave/
-│       │   ├── controller/     ← REST API endpoints
-│       │   ├── service/        ← Business logic
-│       │   ├── repository/     ← JPA repositories
-│       │   ├── model/          ← JPA entities
-│       │   ├── dto/            ← Request/Response DTOs
-│       │   ├── security/       ← JWT filter & utility
-│       │   └── config/         ← Security configuration
-│       └── resources/
-│           └── application.properties
-├── frontend/                   ← ReactJS application
-│   ├── package.json
-│   └── src/
-│       ├── pages/              ← Page components
-│       ├── components/         ← Shared components (Sidebar)
-│       ├── services/           ← API service (Axios)
-│       └── context/            ← Auth context
-└── database/
-    └── init.sql                ← Seed data & holidays
-```
-
----
-
-## ⚙️ Setup & Configuration
-
-### Prerequisites
-- Java 17+
-- Node.js 18+
-- MySQL 8.x
-- Maven 3.8+
-
----
-
-### 1. Database Setup
+### 2. Create database
 
 ```sql
-CREATE DATABASE leave_scheduler;
+CREATE DATABASE IF NOT EXISTS leave_scheduler;
 ```
 
-Then run the seed script:
-```bash
+### 3. Run seed SQL once
+
+```powershell
 mysql -u root -p leave_scheduler < database/init.sql
 ```
 
----
+### 4. Start backend
 
-### 2. Backend Configuration
-
-Edit `backend/src/main/resources/application.properties`:
-
-```properties
-# Database
-spring.datasource.url=jdbc:mysql://localhost:3306/leave_scheduler?useSSL=false&serverTimezone=UTC
-spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_PASSWORD
-
-# Email (use Gmail App Password)
-spring.mail.username=your_email@gmail.com
-spring.mail.password=your_app_password
-
-# JWT (change this secret in production!)
-app.jwt.secret=leaveSchedulerSecretKey2024VeryLongAndSecureSecretKeyForJWT
-app.jwt.expiration=86400000   # 24 hours in ms
-```
-
-#### Run the backend:
-```bash
+```powershell
 cd backend
 mvn spring-boot:run
 ```
 
-Backend starts at: **http://localhost:8080**
+### 5. Start frontend
 
----
+Open another terminal:
 
-### 3. Frontend Setup
-
-```bash
+```powershell
 cd frontend
 npm install
 npm start
 ```
 
-Frontend starts at: **http://localhost:3000**
+### 6. Open app
 
----
-
-## 🔑 Default Credentials
-
-| Username       | Password   | Role    |
-|----------------|------------|---------|
-| `admin`        | `admin123` | ADMIN   |
-| `john.manager` | `manager123` | MANAGER |
-| `jane.doe`     | `emp123`   | EMPLOYEE |
-
-> ⚠️ Change all default passwords immediately after first login.
-
----
-
-## 🚀 Features
-
-### 👤 Employee
-- Login & registration with JWT authentication
-- Change password after first login
-- View leave balance (Annual / Sick / Casual)
-- Apply for leave (specify dates, reason, address, superior email)
-- View leave history with status tracking
-- Withdraw pending or approved leaves
-- View public holiday calendar
-
-### 👔 Manager / Business Manager / Managing Director
-- All employee features +
-- View pending approval requests from team
-- Approve or reject with remarks
-- View full team leave history with filters
-- Leave reports & summary
-
-### 🔧 Admin
-- All manager features +
-- Create / edit / delete users
-- Assign roles and managers
-- Add / remove public holidays
-- Manage leave balances
-
-### ⚙️ Automated Features
-- **Auto-approval**: Pending leaves older than 3 days are auto-approved (runs daily via `@Scheduled`)
-- **Annual credit**: Leave balances auto-reset every January 1st
-- **Email alerts**: Notifications sent on application, approval, rejection, withdrawal, and credit
-
----
-
-## 🌐 API Endpoints
-
-### Auth
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/auth/login` | Login & get JWT token |
-| POST | `/api/auth/change-password` | Change password |
-
-### Leaves (Employee)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/leaves/apply` | Apply for leave |
-| GET | `/api/leaves/my` | My leave history |
-| GET | `/api/leaves/balance` | My leave balance |
-| PUT | `/api/leaves/{id}/withdraw` | Withdraw application |
-
-### Manager
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/manager/pending` | Pending approvals |
-| GET | `/api/manager/team-leaves` | All team leaves |
-| PUT | `/api/manager/leaves/{id}/action` | Approve/Reject |
-
-### Reports
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/reports/leave-summary` | Full leave report |
-
-### Holidays
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/holidays` | Get all holidays |
-| POST | `/api/holidays` | Add holiday (Admin) |
-| DELETE | `/api/holidays/{id}` | Delete holiday (Admin) |
-
-### Admin
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/admin/users` | List all users |
-| POST | `/api/admin/users` | Create user |
-| PUT | `/api/admin/users/{id}` | Update user |
-| DELETE | `/api/admin/users/{id}` | Delete user |
-
----
-
-## 🔐 Role Hierarchy
-
-```
-ADMIN
-  └── MANAGING_DIRECTOR
-        └── BUSINESS_MANAGER
-              └── MANAGER
-                    └── EMPLOYEE
+```text
+http://localhost:3000
 ```
 
----
+## Run With Docker
 
-## 📧 Gmail Setup for Email Alerts
+### 1. Stop local frontend/backend first
 
-1. Enable 2-Factor Authentication on your Gmail account
-2. Go to **Google Account → Security → App Passwords**
-3. Generate an App Password for "Mail"
-4. Use that 16-character password in `application.properties`
+### 2. Start containers
 
----
-
-## 🛠️ Production Notes
-
-- Set `spring.jpa.hibernate.ddl-auto=validate` (not `update`) in production
-- Use a strong random JWT secret (64+ characters)
-- Configure CORS `allowed-origins` to match your actual frontend domain
-- Use HTTPS in production
-- Set up proper database backups
-
----
-
-## 📝 Leave Policy Defaults
-
-| Leave Type | Default Days/Year |
-|------------|-------------------|
-| Annual     | 21 days           |
-| Sick       | 10 days           |
-| Casual     | 7 days            |
-
-These can be changed in `application.properties`:
-```properties
-app.leave.annual-days=21
-app.leave.sick-days=10
-app.leave.casual-days=7
+```powershell
+docker compose up --build
 ```
 
----
+### 3. Open app
 
-*Built with Spring Boot 3.2 + ReactJS 18 · KT_LS_015*
+```text
+http://localhost:3000
+```
+
+### 4. Stop containers
+
+```powershell
+docker compose down
+```
+
+## First Setup Flow
+
+Use this order:
+
+1. Start project
+2. Create admin
+3. Login as admin
+4. Create manager and employee
+5. Assign manager to employee
+6. Login as employee and apply leave
+7. Login as admin or manager and approve leave
+
+## Create First Admin
+
+Use Postman:
+
+```http
+POST http://localhost:8080/api/auth/bootstrap-admin
+```
+
+Headers:
+
+```http
+Content-Type: application/json
+X-Admin-Setup-Key: SubbuAdminSetup2026
+```
+
+Body:
+
+```json
+{
+  "username": "subashadmin",
+  "password": "Subbu@895",
+  "email": "subashadmin@company.com",
+  "firstName": "Subash",
+  "lastName": "Admin",
+  "department": "MANAGEMENT",
+  "designation": "System Administrator"
+}
+```
+
+## Login
+
+```http
+POST http://localhost:8080/api/auth/login
+```
+
+```json
+{
+  "username": "subashadmin",
+  "password": "Subbu@895"
+}
+```
+
+## Create Manager
+
+Login as admin first and use the returned token.
+
+```http
+POST http://localhost:8080/api/admin/users
+Authorization: Bearer <admin_token>
+Content-Type: application/json
+```
+
+```json
+{
+  "username": "john.manager",
+  "password": "Manager@123",
+  "email": "john.manager@company.com",
+  "firstName": "John",
+  "lastName": "Manager",
+  "role": "MANAGER",
+  "department": "ENGINEERING",
+  "designation": "Engineering Manager",
+  "managerId": null
+}
+```
+
+## Create Employee
+
+### Option A: Employee self-register
+
+Frontend:
+
+```text
+http://localhost:3000/register
+```
+
+API:
+
+```http
+POST http://localhost:8080/api/auth/register
+```
+
+```json
+{
+  "username": "jane.employee",
+  "password": "Emp@12345",
+  "email": "jane.employee@company.com",
+  "firstName": "Jane",
+  "lastName": "Employee",
+  "department": "ENGINEERING",
+  "designation": "Software Engineer"
+}
+```
+
+### Option B: Admin creates employee
+
+```http
+POST http://localhost:8080/api/admin/users
+Authorization: Bearer <admin_token>
+Content-Type: application/json
+```
+
+```json
+{
+  "username": "jane.employee",
+  "password": "Emp@12345",
+  "email": "jane.employee@company.com",
+  "firstName": "Jane",
+  "lastName": "Employee",
+  "role": "EMPLOYEE",
+  "department": "ENGINEERING",
+  "designation": "Software Engineer",
+  "managerId": null
+}
+```
+
+## Assign Manager To Employee
+
+First get user IDs:
+
+```http
+GET http://localhost:8080/api/admin/users
+Authorization: Bearer <admin_token>
+```
+
+Then update employee:
+
+```http
+PUT http://localhost:8080/api/admin/users/{employeeId}
+Authorization: Bearer <admin_token>
+Content-Type: application/json
+```
+
+```json
+{
+  "managerId": 2
+}
+```
+
+## Apply Leave
+
+Login as employee and use frontend `Apply Leave`, or use Postman:
+
+```http
+POST http://localhost:8080/api/leaves/apply
+Authorization: Bearer <employee_token>
+Content-Type: application/json
+```
+
+```json
+{
+  "leaveType": "ANNUAL",
+  "fromDate": "2026-04-10",
+  "toDate": "2026-04-11",
+  "reason": "Personal work",
+  "addressDuringLeave": "Bengaluru",
+  "superiorEmail": "john.manager@company.com"
+}
+```
+
+## Approve Leave
+
+Login as admin or manager and use frontend `Approvals`, or use Postman:
+
+```http
+PUT http://localhost:8080/api/manager/leaves/{leaveId}/action
+Authorization: Bearer <admin_or_manager_token>
+Content-Type: application/json
+```
+
+Approve:
+
+```json
+{
+  "action": "APPROVE",
+  "remarks": "Approved"
+}
+```
+
+Reject:
+
+```json
+{
+  "action": "REJECT",
+  "remarks": "Insufficient notice"
+}
+```
+
+## Important API Endpoints
+
+- `POST /api/auth/login`
+- `POST /api/auth/register`
+- `POST /api/auth/bootstrap-admin`
+- `POST /api/auth/change-password`
+- `POST /api/leaves/apply`
+- `GET /api/leaves/my`
+- `GET /api/leaves/balance`
+- `PUT /api/leaves/{id}/withdraw`
+- `GET /api/manager/pending`
+- `GET /api/manager/team-leaves`
+- `PUT /api/manager/leaves/{id}/action`
+- `GET /api/admin/users`
+- `POST /api/admin/users`
+- `PUT /api/admin/users/{id}`
+- `DELETE /api/admin/users/{id}`
+- `GET /api/holidays`
+- `POST /api/holidays`
+- `DELETE /api/holidays/{id}`
+- `GET /api/reports/leave-summary`
+
+## Valid Roles
+
+- `EMPLOYEE`
+- `MANAGER`
+- `BUSINESS_MANAGER`
+- `MANAGING_DIRECTOR`
+- `ADMIN`
+
+## Valid Departments
+
+- `ENGINEERING`
+- `MANAGEMENT`
+- `HR`
+- `FINANCE`
+- `OPERATIONS`
+
+## Docker Push
+
+If your Docker Hub username is `subashbr`:
+
+```powershell
+docker tag subashleavescheduler/backend:latest subashbr/leavescheduler-backend:latest
+docker tag subashleavescheduler/frontend:latest subashbr/leavescheduler-frontend:latest
+docker push subashbr/leavescheduler-backend:latest
+docker push subashbr/leavescheduler-frontend:latest
+```
+
+## Quick Troubleshooting
+
+### Port already in use
+
+Check:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8080,3000
+```
+
+### Login returns 403
+
+- Use plain password, not DB hash
+- Use `No Auth` in Postman for login
+- Make sure username/password are correct
+
+### Bootstrap admin says header missing
+
+Send:
+
+```http
+X-Admin-Setup-Key: SubbuAdminSetup2026
+```
+
+### Bootstrap admin says username already exists
+
+Use a different username or delete the existing user from MySQL.
+
+## Note Before Public Git Push
+
+This project still contains local passwords and setup keys in config files. Replace them with environment variables before pushing publicly.
